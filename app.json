@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "ip-market-app",
+    "name": "IP Market App",
     "slug": "ip-market-app",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -21,10 +21,17 @@
         "backgroundColor": "#ffffff"
       },
       "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.adejumo.ipmarketapp"
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "0b27e0fc-2f7f-46f1-8446-fbc1ef0ed99d"
+      }
+    },
+    "owner": "adejumo"
   }
 }

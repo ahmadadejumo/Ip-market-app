@@ -1,4 +1,3 @@
-// src/components/MarketTrendChartLive.tsx
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, ActivityIndicator, Dimensions } from 'react-native';
 import tw from 'twrnc';
@@ -6,13 +5,6 @@ import { LineChart } from 'react-native-chart-kit';
 
 type Point = { t: string; v: number };
 
-/**
- * Live Tiingo FX chart component.
- * - token: Tiingo API token (use env / secure storage in production)
- * - tickers: array of tickers like ['eurusd']
- * - maxPoints: number of points to keep (default 60)
- * - maxLabels: maximum number of X-axis labels to render (optional).
- */
 export default function MarketTrendChartLive({
   token,
   tickers = ['eurusd'],
@@ -37,8 +29,7 @@ export default function MarketTrendChartLive({
       return;
     }
 
-    // Use token in URL (Tiingo expects token as URL param)
-    const url = `wss://api.tiingo.com/fx?token=${token}`;
+    const url = `wss://api.tiingo.com/fx`;
     const ws = new WebSocket(url);
     wsRef.current = ws;
 
@@ -47,7 +38,6 @@ export default function MarketTrendChartLive({
       reconnectRef.current = 0;
       setError(null);
 
-      // subscribe (do NOT include token here)
       const msg = {
         eventName: 'subscribe',
         authorization: token,
@@ -70,15 +60,9 @@ export default function MarketTrendChartLive({
 
           // Normalize rows to an array of row-items
           const safeRows: any[] = (() => {
-            // Cases:
-            // - payload.data is a single object -> wrap
-            // - payload.data is a nested array of arrays or objects -> use as-is
-            // - payload.data is a single array row -> wrap
             if (!Array.isArray(rows)) return [rows];
             if (Array.isArray(rows) && rows.length === 0) return [];
-            // If rows[0] is primitive (string/number) treat rows as a single row
             if (typeof rows[0] === 'string' || typeof rows[0] === 'number') return [rows];
-            // else rows is already an array of rows (objects or arrays)
             return rows;
           })();
 
@@ -122,7 +106,6 @@ export default function MarketTrendChartLive({
           });
         }
       } catch (err) {
-        // ignore parse errors but capture for debugging if necessary
         // console.warn('parse error chart', err);
       }
     };
@@ -135,7 +118,6 @@ export default function MarketTrendChartLive({
     ws.onclose = (ev) => {
       setConnected(false);
       console.log('Tiingo WS closed', ev.code, ev.reason);
-      // lightweight reconnect with backoff
       reconnectRef.current += 1;
       const backoff = Math.min(30_000, 2 ** reconnectRef.current * 1000 + Math.random() * 1000);
       setTimeout(() => {
@@ -154,21 +136,17 @@ export default function MarketTrendChartLive({
       } catch (e) {}
       wsRef.current = null;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, JSON.stringify(tickers), maxPoints]);
 
-  // Chart-ready arrays (labels left->right oldest->newest)
+  // Chart arrays (labels left->right oldest->newest)
   const labels = points.map((p) => p.t);
   const values = points.map((p) => p.v);
 
-  // compute maximum labels to display:
-  // If caller supplied maxLabels use it; otherwise compute a reasonable default based on screen width
   const computedMaxLabels =
     typeof maxLabels === 'number' && maxLabels > 0
       ? Math.max(1, Math.floor(maxLabels))
-      : Math.max(3, Math.floor(screenWidth / 60)); // around 60px per label by default
+      : Math.max(3, Math.floor(screenWidth / 60));
 
-  // create displayedLabels by downsampling full labels so we show at most `computedMaxLabels`
   let displayedLabels: string[] = [];
   if (labels.length === 0) displayedLabels = [];
   else {

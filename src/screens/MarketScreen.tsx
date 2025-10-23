@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { SafeAreaView, Text, View, FlatList } from 'react-native';
+import { Text, View, FlatList } from 'react-native';
 import tw from 'twrnc';
 import MarketTrendChartLive from '../components/MarketTrendChart';
 
@@ -11,7 +11,7 @@ type FXQuote = {
   rawTicker?: string;
 };
 
-const TIINGO_API_TOKEN = '577acdba7c4df3289b28f8dff84361e30097af5c';
+const TIINGO_API_TOKEN = '577acdba7c4df3289b28f8dff84361e30097af5c'; // For testing purposes
 
 export default function MarketScreen() {
   const [quotes, setQuotes] = useState<FXQuote[]>([]);
@@ -34,14 +34,10 @@ export default function MarketScreen() {
 
       // If payload.data is an array of arrays/objects
       if (Array.isArray(rows)) {
-        // If it's a single row encoded as an array (like your example),
-        // Tiingo sometimes returns payload.data as a single array row (not nested).
-        // So normalize to array of rows:
         const normalizedRows =
           Array.isArray(rows[0]) || typeof rows[0] === 'object' ? rows : [rows];
 
         normalizedRows.forEach((row: any) => {
-          // case A: row is an object { baseCurrency, quoteCurrency, midPrice, timestamp, ... }
           if (row && typeof row === 'object' && !Array.isArray(row)) {
             if (row.midPrice != null) {
               const base =
@@ -61,10 +57,7 @@ export default function MarketScreen() {
             return;
           }
 
-          // case B: row is an array (your example)
           if (Array.isArray(row)) {
-            // defensive: ensure length >= 6 for midPrice at index 5
-            // example indices: [0:type,1:ticker,2:timestamp,3:bidSize,4:bidPrice,5:midPrice,6:askSize,7:askPrice]
             const tickerRaw = String(row[1] ?? '').toLowerCase();
             const timestamp = String(row[2] ?? new Date().toISOString());
             const midIdx = 5;
@@ -127,14 +120,10 @@ export default function MarketScreen() {
     ws.onmessage = (ev) => {
       try {
         const payload = JSON.parse(ev.data as string);
-        // Helpful debug: console.log('tiingo payload', payload);
         if (payload?.messageType) {
-          // We only process messageType 'A' (aggregate / quote updates)
           if (payload.messageType === 'A') {
             parseAndPush(payload);
           } else {
-            // other message types can be logged if needed
-            // console.log('Tiingo MSG type', payload.messageType);
           }
         } else {
           // fallback in case the server uses another envelope
@@ -169,10 +158,9 @@ export default function MarketScreen() {
   }, [connect]);
 
   return (
-    <View style={tw`flex-1 bg-white px-4 pb-4 pt-[60px] android:pt-[80px]`}>
+    <View style={tw`flex-1 bg-white px-4 pb-4 pt-[70px] android:pt-[80px]`}>
       <Text style={tw`text-2xl font-bold mb-4`}>EUR/USD Market (live)</Text>
 
-      {/* live chart component that accepts token + tickers */}
       <MarketTrendChartLive token={TIINGO_API_TOKEN} tickers={desiredTickers} maxPoints={60} />
 
       <View style={tw`bg-gray-100 rounded p-3 mb-4`}>

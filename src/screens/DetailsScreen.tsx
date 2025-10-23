@@ -25,7 +25,7 @@ export default function DetailsScreen() {
   const isp = ipData?.connection?.isp ?? ipData?.connection?.org ?? ipData?.isp ?? 'Unknown ISP';
 
   return (
-    <View style={tw`flex-1 bg-gray-50 pt-[70px] android:pt-[80px]`}>
+    <View style={tw`flex-1 bg-gray-50 pt-[70px]`}>
       <ScrollView contentContainerStyle={tw`px-4 pb-8`} showsVerticalScrollIndicator={false}>
         <Text style={tw`text-2xl font-bold mb-4`}>Details</Text>
 

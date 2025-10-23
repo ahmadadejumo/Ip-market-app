@@ -158,7 +158,7 @@ export default function MarketScreen() {
   }, [connect]);
 
   return (
-    <View style={tw`flex-1 bg-white px-4 pb-4 pt-[70px] android:pt-[80px]`}>
+    <View style={tw`flex-1 bg-white px-4 pb-4 pt-[70px]`}>
       <Text style={tw`text-2xl font-bold mb-4`}>EUR/USD Market (live)</Text>
 
       <MarketTrendChartLive token={TIINGO_API_TOKEN} tickers={desiredTickers} maxPoints={60} />

@@ -19,8 +19,12 @@ export default function ImageSlider({
         keyExtractor={(item) => item}
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={{ paddingHorizontal: 12 }}
-        renderItem={({ item }) => (
-          <TouchableOpacity onPress={() => onSelect(item)} style={tw`mr-3`}>
+        renderItem={({ item, index }) => (
+          <TouchableOpacity
+            testID={`image-${index}`}
+            onPress={() => onSelect(item)}
+            style={tw`mr-3`}
+          >
             <Image
               source={{ uri: item }}
               style={{ width: width * 0.6, height: 160, borderRadius: 12 }}

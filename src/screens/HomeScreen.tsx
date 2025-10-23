@@ -1,13 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  Button,
-  ActivityIndicator,
-  TouchableOpacity,
-  Image,
-} from 'react-native';
+import { View, Text, TextInput, Button, ActivityIndicator, TouchableOpacity } from 'react-native';
 import tw from 'twrnc';
 import IPCard from '../components/IPCard';
 import ImageSlider from '../components/ImageSlider';
@@ -18,10 +10,10 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 type HomeNavProp = NativeStackNavigationProp<RootTabParamList, 'Home'>;
 
 const LOCAL_IMAGES = [
-  'https://picsum.photos/600/400?image=10',
+  'https://picsum.photos/600/400?image=80',
   'https://picsum.photos/600/400?image=20',
-  'https://picsum.photos/600/400?image=30',
-  'https://picsum.photos/600/400?image=40',
+  'https://picsum.photos/600/400?image=60',
+  'https://picsum.photos/600/400?image=50',
 ];
 
 export default function HomeScreen() {
@@ -55,7 +47,7 @@ export default function HomeScreen() {
   }
 
   return (
-    <View style={tw`flex-1 bg-gray-100 p-4 mt-[50px] android:mt-[70px]`}>
+    <View style={tw`flex-1 bg-gray-100 px-4 pb-4 pt-[70px]`}>
       <Text style={tw`text-2xl font-bold mb-4`}>IP & ISP Finder</Text>
 
       <View style={tw`mb-4`}>
@@ -64,6 +56,7 @@ export default function HomeScreen() {
           style={tw`bg-white p-3 rounded-lg`}
           value={queryIP}
           onChangeText={setQueryIP}
+          placeholderTextColor={'#858585'}
         />
         <View style={tw`mt-3`}>
           <Button title="Lookup IP" onPress={() => fetchIP(queryIP || undefined)} />
@@ -75,7 +68,7 @@ export default function HomeScreen() {
       <Text style={tw`text-lg font-semibold mt-2`}>Image Slider (tap to send to Details)</Text>
       <ImageSlider images={LOCAL_IMAGES} onSelect={handleSelectImage} />
 
-      <View style={tw`mt-6`}>
+      <View style={tw`mt-6 mb-10`}>
         <TouchableOpacity
           onPress={() => navigation.navigate('Details', { ipData })}
           style={tw`bg-blue-600 py-3 rounded-lg items-center`}
